@@ -2,6 +2,21 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
+st.set_page_config(
+    page_title="Bike Sharing Demand Analysis",
+    page_icon="🚲",
+    layout="wide"
+)
+
+st.markdown("""
+    <style>
+        .block-container {
+            max-width: 1650px;
+            padding-top: 2rem;
+        }
+    </style>
+""", unsafe_allow_html=True)
+
 st.title("Bike Sharing Demand Analysis")
 st.markdown("This [dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset) contains daily bike rental counts for 2011 and 2012")
 df = pd.read_csv('day.csv')
@@ -20,7 +35,7 @@ weather_dict = {'Clear skies or partly cloudy': 1,'Mist or cloudy': 2,'Light sno
 
 
 filtered_df = df.copy()
-filtered_df['dteday'] = pd.to_datetime(filtered_df['dteday'])
+# filtered_df['dteday'] = pd.to_datetime(filtered_df['dteday'])
 
 if year is not None or month is not None or weather is not None:
     if year is not None:
@@ -48,29 +63,40 @@ if not filtered_df.empty:
 
     if month is not None or weather is not None:
         fig_rentals = px.line(filtered_df, x = 'dteday',y = 'cnt', markers = True)
-        fig_rentals.update_layout(xaxis_title='Date',yaxis_title='Rentals count')
+        fig_rentals.update_layout(xaxis_title='Date',yaxis_title='yaxis_title="Daily rentals"',title='Rental demand over time', title_font_color="gray", title_x = 0.5)
         st.plotly_chart(fig_rentals)
-    elif (month is None and year is not None) or (month is None and year is None and weather is None):
+    else:
         monthly_demand = filtered_df.groupby(['yr', 'mnth'])['cnt'].mean().reset_index()
         monthly_demand['date'] = pd.to_datetime(dict(year=monthly_demand['yr'] + 2011, month=monthly_demand['mnth'], day=1))
         fig_rentals = px.line(monthly_demand, x='date', y='cnt', markers=True)
-        fig_rentals.update_layout(xaxis_title='Date', yaxis_title='Rentals count')
+        fig_rentals.update_layout(xaxis_title='Date', yaxis_title='Average daily rentals',title='Rental demand over time', title_font_color="gray", title_x = 0.5)
         st.plotly_chart(fig_rentals)
 else:
     st.error("No data found for the selected filters")
 
-st.subheader("Year over year comparison")
+
+# st.subheader("Year over year comparison")
 year_over_year = df.groupby(['yr', 'mnth'])['cnt'].mean().reset_index()
 year_over_year['yr'] = year_over_year['yr'].map({0: '2011', 1: '2012'})
 fig_years = px.line(year_over_year, x = 'mnth', y = 'cnt',markers=True, color = 'yr')
 fig_years.update_layout(xaxis_title='Month', yaxis_title='Average daily rentals',legend_title_text='Year')
 fig_years.update_xaxes(dtick=1)
-st.plotly_chart(fig_years)
+# st.plotly_chart(fig_years)
 
-st.subheader("Weather condition comparison")
+
+# st.subheader("Weather condition comparison")
 weather_condition = df.groupby('weathersit')['cnt'].mean().reset_index()
 weather_condition['weathersit'] = weather_condition['weathersit'].map({1: 'Clear skies or partly cloudy', 2: 'Mist or cloudy', 3: 'Light snow or rain'})
 fig_weather = px.bar(weather_condition, x = 'weathersit',y='cnt')
 fig_weather.update_layout(xaxis_title='Weather conditions', yaxis_title='Average daily rentals')
-st.plotly_chart(fig_weather)
+# st.plotly_chart(fig_weather)
 
+col1, col2 = st.columns(2)
+
+with col1:
+    st.subheader("Year over year comparison")
+    st.plotly_chart(fig_years)
+
+with col2:
+    st.subheader("Weather condition comparison")
+    st.plotly_chart(fig_weather)
