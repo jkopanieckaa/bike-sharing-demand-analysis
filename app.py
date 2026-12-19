@@ -96,7 +96,9 @@ col1, col2 = st.columns(2)
 with col1:
     st.subheader("Year over year comparison")
     st.plotly_chart(fig_years)
+    st.info("Average daily rentals were higher in 2012 than in 2011 in every month. The largest relative increase occurred in March (+157.44%).")
 
 with col2:
     st.subheader("Weather condition comparison")
     st.plotly_chart(fig_weather)
+    st.info("Average daily rental demand was approximately 20.8% higher on clear or partly cloudy days than on misty or cloudy days. Demand was lowest during light rain or snow.")
